@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bouncing Ball</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            position: relative;
+            width: 400px;
+            height: 500px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(4px);
+            overflow: hidden;
+        }
+
+        .ball {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: radial-gradient(circle at 30% 30%, #ff6b6b, #c92a2a);
+            border-radius: 50%;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3), inset -2px -2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .info {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            color: white;
+            font-size: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 8px 12px;
+            border-radius: 5px;
+            font-family: monospace;
+        }
+
+        button {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 10px 15px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #667eea;
+            z-index: 10;
+        }
+
+        button:hover {
+            background: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button id="resetBtn">Reset</button>
+        <div class="ball" id="ball"></div>
+        <div class="info" id="info">Bouncing...</div>
+    </div>
+
+    <script>
+        const ball = document.getElementById('ball');
+        const container = document.querySelector('.container');
+        const resetBtn = document.getElementById('resetBtn');
+        const info = document.getElementById('info');
+
+        let x = 50;
+        let y = 50;
+        let velocityX = 5;
+        let velocityY = 3;
+        const ballRadius = 20;
+        const gravity = 0.4;
+        const friction = 0.98;
+        const bounce = 0.85;
+
+        function animate() {
+            // Apply gravity
+            velocityY += gravity;
+
+            // Update position
+            x += velocityX;
+            y += velocityY;
+
+            // Bounce off walls
+            if (x + ballRadius >= container.offsetWidth) {
+                x = container.offsetWidth - ballRadius;
+                velocityX *= -bounce;
+            } else if (x - ballRadius <= 0) {
+                x = ballRadius;
+                velocityX *= -bounce;
+            }
+
+            // Bounce off top and bottom
+            if (y + ballRadius >= container.offsetHeight) {
+                y = container.offsetHeight - ballRadius;
+                velocityY *= -bounce;
+                velocityX *= friction; // Friction when hitting ground
+            } else if (y - ballRadius <= 0) {
+                y = ballRadius;
+                velocityY *= -bounce;
+            }
+
+            // Apply friction
+            if (Math.abs(velocityX) < 0.1) {
+                velocityX = 0;
+            }
+            if (Math.abs(velocityY) < 0.1 && y === container.offsetHeight - ballRadius) {
+                velocityY = 0;
+            }
+
+            // Update ball position
+            ball.style.left = (x - ballRadius) + 'px';
+            ball.style.top = (y - ballRadius) + 'px';
+
+            // Update info
+            info.textContent = `Velocity: (${velocityX.toFixed(1)}, ${velocityY.toFixed(1)})`;
+
+            // Continue animation
+            requestAnimationFrame(animate);
+        }
+
+        function reset() {
+            x = 50;
+            y = 50;
+            velocityX = 5;
+            velocityY = 3;
+            animate();
+        }
+
+        resetBtn.addEventListener('click', reset);
+
+        // Start animation
+        animate();
+    </script>
+</body>
+</html>
